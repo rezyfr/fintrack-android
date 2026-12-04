@@ -44,6 +44,7 @@ class TransactionSyncDataSourceImpl @Inject constructor(
             toAmount = edit.toAmount,
             subcategory = edit.subcategory,
             installmentId = edit.installmentId,
+            splitGroupId = edit.splitGroupId,
         )
         Log.d("TransactionSyncDS", "PATCH transactions: id=$id item=${edit.item}")
         val response = service.updateTransaction(id, body)

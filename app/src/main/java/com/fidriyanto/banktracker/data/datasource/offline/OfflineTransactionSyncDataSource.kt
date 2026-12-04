@@ -23,7 +23,7 @@ class OfflineTransactionSyncDataSource @Inject constructor(
                 item = entry.item, amount = entry.amount, category = entry.category, subcategory = entry.subcategory,
                 date = entry.date.toString(), tab = entry.tab.name, note = entry.note, wallet = wallet,
                 txType = entry.txType, toWallet = entry.toWallet, toAmount = entry.toAmount,
-                installmentId = entry.installmentId, createdAt = System.currentTimeMillis(),
+                installmentId = entry.installmentId, splitGroupId = entry.splitGroupId, createdAt = System.currentTimeMillis(),
             ),
         )
     }
@@ -41,6 +41,7 @@ class OfflineTransactionSyncDataSource @Inject constructor(
                 wallet = edit.wallet ?: row.wallet, txType = edit.txType, toWallet = edit.toWallet ?: row.toWallet,
                 toAmount = edit.toAmount ?: row.toAmount, subcategory = edit.subcategory ?: row.subcategory,
                 installmentId = edit.installmentId ?: row.installmentId,
+                splitGroupId = edit.splitGroupId ?: row.splitGroupId,
             ),
         )
     }

@@ -137,6 +137,8 @@ fun EditTransactionBottomSheet(
                     onUnlink = { linkedId = null },
                 )
             }
+            // ac: split-transaction-group — a part of a split lists the other parts
+            SplitGroupSection(transaction)
             // ac: split-transaction — a transaction that is not saved yet as an edit can be split into parts
             OutlinedButton(onClick = { splitting = true }, shape = AppShape.xxl, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.split_action))

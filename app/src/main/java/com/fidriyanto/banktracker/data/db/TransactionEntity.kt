@@ -21,7 +21,9 @@ data class TransactionEntity(
     val txType: String = "expense",
     val toWallet: String? = null,
     val subcategory: String? = null,
-    val toAmount: Double? = null
+    val toAmount: Double? = null,
+    // ac: split-transaction-group — kept on the phone until the row is sent
+    val splitGroupId: String? = null,
 ) {
     // ac: budget-line-details-and-assignment — the fetched manual budget assignment, carried through
     // to attribution. Not persisted (no schema change), only set on rows read from the server.

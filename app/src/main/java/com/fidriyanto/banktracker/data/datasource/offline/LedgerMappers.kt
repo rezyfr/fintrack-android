@@ -16,7 +16,7 @@ import com.fidriyanto.banktracker.data.model.BackupTransaction
 fun LedgerTransactionEntity.toDto() = TransactionDto(
     id = id, item = item, amount = amount, category = category, date = date, tab = tab, wallet = wallet,
     txType = txType, toWallet = toWallet, toAmount = toAmount, subcategory = subcategory,
-    budgetLineId = budgetLineId, installmentId = installmentId,
+    budgetLineId = budgetLineId, installmentId = installmentId, splitGroupId = splitGroupId,
 )
 
 fun LedgerInstallmentEntity.toDto() = InstallmentDto(
@@ -41,13 +41,13 @@ fun LedgerCardBillingEntity.toDto() = CardBillingDto(
 fun LedgerTransactionEntity.toBackup() = BackupTransaction(
     id = id, item = item, amount = amount, category = category, subcategory = subcategory, date = date, tab = tab,
     note = note, wallet = wallet, txType = txType, toWallet = toWallet, toAmount = toAmount,
-    budgetLineId = budgetLineId, installmentId = installmentId, createdAt = createdAt,
+    budgetLineId = budgetLineId, installmentId = installmentId, splitGroupId = splitGroupId, createdAt = createdAt,
 )
 
 fun BackupTransaction.toLedger() = LedgerTransactionEntity(
     id = id, item = item, amount = amount, category = category, subcategory = subcategory, date = date, tab = tab,
     note = note, wallet = wallet, txType = txType, toWallet = toWallet, toAmount = toAmount,
-    budgetLineId = budgetLineId, installmentId = installmentId, createdAt = createdAt,
+    budgetLineId = budgetLineId, installmentId = installmentId, splitGroupId = splitGroupId, createdAt = createdAt,
 )
 
 fun InstallmentDto.toLedger() = LedgerInstallmentEntity(

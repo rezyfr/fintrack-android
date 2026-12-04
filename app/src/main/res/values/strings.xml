@@ -288,6 +288,9 @@
     <string name="tx_form_save">Save</string>
     <string name="tx_form_save_changes">Save changes</string>
     <string name="split_action">Split this transaction</string>
+    <string name="split_badge">Split</string>
+    <string name="split_group_title">Part of a split of %1$d transactions</string>
+    <string name="split_group_total">Total %1$s. The other parts:</string>
     <string name="split_title">Split transaction</string>
     <string name="split_total">%1$s · %2$s</string>
     <string name="split_part_title">Part %1$d</string>

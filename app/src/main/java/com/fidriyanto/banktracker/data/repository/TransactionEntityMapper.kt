@@ -14,10 +14,12 @@ internal fun TransactionEntity.toUiModel() = TransactionUiModel(
     toAmount = toAmount,
     budgetLineId = budgetLineId,
     installmentId = installmentId,
+    splitGroupId = splitGroupId,
 )
 
 internal fun TransactionEntity.toEntry() = TransactionEntry(
     tab = tab, date = LocalDate.parse(dateIso), item = item, amount = amount, category = category,
     wallet = wallet, txType = txType, toWallet = toWallet, subcategory = subcategory, toAmount = toAmount,
     installmentId = installmentId,
+    splitGroupId = splitGroupId,
 )

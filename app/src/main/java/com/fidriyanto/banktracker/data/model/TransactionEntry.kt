@@ -16,4 +16,6 @@ data class TransactionEntry(
     val toAmount: Double? = null,
     // ac: installment-auto-link — the installment this card transaction pays a step of
     val installmentId: Long? = null,
+    // ac: split-transaction-group — the parts of one split share this id
+    val splitGroupId: String? = null,
 )

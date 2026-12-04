@@ -69,4 +69,17 @@ class SplitPlanTest {
         assertEquals(0.1, plan.first.amount, 0.0)
         assertNull(plan.first.toAmount)
     }
+
+    @Test fun every_part_gets_the_same_new_group_id() {
+        val plan = planSplit(expense(1000.0), listOf(part(300.0), part(200.0)), null, LedgerTab.EXPENSES, newGroupId = "g-new").plan!!
+        assertEquals("g-new", plan.first.splitGroupId)
+        assertEquals(listOf("g-new", "g-new"), plan.others.map { it.splitGroupId })
+    }
+
+    @Test fun splitting_a_part_of_a_group_keeps_its_group() {
+        val inGroup = expense(1000.0).copy(splitGroupId = "g-old")
+        val plan = planSplit(inGroup, listOf(part(100.0)), null, LedgerTab.EXPENSES, newGroupId = "g-new").plan!!
+        assertEquals("g-old", plan.first.splitGroupId)
+        assertEquals("g-old", plan.others.single().splitGroupId)
+    }
 }

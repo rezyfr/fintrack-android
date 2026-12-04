@@ -20,7 +20,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         LedgerBudgetLineEntity::class,
         LedgerCardBillingEntity::class,
     ],
-    version = 19
+    version = 20
 )
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
@@ -191,6 +191,14 @@ abstract class AppDatabase : RoomDatabase() {
                         "`item` TEXT NOT NULL, `amount` REAL NOT NULL, `txType` TEXT NOT NULL, `wallet` TEXT, " +
                         "`source` TEXT NOT NULL, `dismissed` INTEGER NOT NULL)"
                 )
+            }
+        }
+
+        // ac: split-transaction-group — the parts of one split share a group id, on the phone and in the offline store
+        val MIGRATION_19_20 = object : Migration(19, 20) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `transactions` ADD COLUMN `splitGroupId` TEXT")
+                db.execSQL("ALTER TABLE `ledger_transactions` ADD COLUMN `splitGroupId` TEXT")
             }
         }
 

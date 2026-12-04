@@ -25,6 +25,7 @@ fun TransactionDto.toEntity(): TransactionEntity? = runCatching {
         toWallet = toWallet,
         subcategory = subcategory,
         toAmount = toAmount,
+        splitGroupId = splitGroupId,
     ).also {
         it.budgetLineId = budgetLineId
         it.installmentId = installmentId
@@ -46,4 +47,5 @@ fun TransactionEntry.toInsertDto() = TransactionInsertDto(
     // ac: add-transaction-subcategory — persist the chosen subcategory to the server
     subcategory = subcategory,
     installmentId = installmentId,
+    splitGroupId = splitGroupId,
 )

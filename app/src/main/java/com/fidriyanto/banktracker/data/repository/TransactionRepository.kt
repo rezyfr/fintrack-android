@@ -14,6 +14,8 @@ interface TransactionRepository {
         dateFrom: String? = null, dateTo: String? = null,
         // ac: insights-wallet-flow — rows where this wallet is the source or the transfer target
         involvingWallet: String? = null,
+        // ac: split-transaction-group — only the parts of one split
+        splitGroupId: String? = null,
     ): Result<List<TransactionUiModel>>
     // [alsoSeenAt] is another time the same notification can be known by. A copy under either time is skipped.
     suspend fun processNewNotification(parsed: ParsedTransaction, alsoSeenAt: Long? = null): Long?

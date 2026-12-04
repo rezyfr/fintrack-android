@@ -17,4 +17,6 @@ data class TransactionEdit(
     val unlinkInstallment: Boolean = false,
     // ac: installment-link-edit — true for an unlinked transaction, so a matching installment is linked on save
     val autoLinkInstallment: Boolean = false,
+    // ac: split-transaction-group — the id that joins the parts of a split. Null leaves the row's group as it is.
+    val splitGroupId: String? = null,
 )

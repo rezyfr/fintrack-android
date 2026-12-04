@@ -44,9 +44,9 @@ class TransactionRepositoryImpl @Inject constructor(
     override suspend fun fetch(
         month: String?, wallet: String?, txType: String?, category: String?,
         search: String?, amountMin: Double?, amountMax: Double?,
-        dateFrom: String?, dateTo: String?, involvingWallet: String?,
+        dateFrom: String?, dateTo: String?, involvingWallet: String?, splitGroupId: String?,
     ): Result<List<TransactionUiModel>> =
-        fetchDataSource.fetch(month, wallet, txType, category, search, amountMin, amountMax, dateFrom, dateTo, involvingWallet)
+        fetchDataSource.fetch(month, wallet, txType, category, search, amountMin, amountMax, dateFrom, dateTo, involvingWallet, splitGroupId)
             .map { list -> list.map { it.toUiModel() } }
 
     override suspend fun processNewNotification(parsed: ParsedTransaction, alsoSeenAt: Long?): Long? {
@@ -90,7 +90,7 @@ class TransactionRepositoryImpl @Inject constructor(
             item = entry.item, amount = entry.amount, category = entry.category,
             dateIso = entry.date.toString(), referenceNo = "", tab = entry.tab,
             status = TransactionStatus.PENDING_SYNC, wallet = entry.wallet, txType = entry.txType,
-            subcategory = entry.subcategory, toWallet = entry.toWallet, toAmount = entry.toAmount,
+            subcategory = entry.subcategory, toWallet = entry.toWallet, toAmount = entry.toAmount, splitGroupId = entry.splitGroupId,
         ).also { it.installmentId = entry.installmentId }
         val id = localDataSource.insert(entity)
         return syncTransaction(id)
@@ -111,7 +111,7 @@ class TransactionRepositoryImpl @Inject constructor(
         localDataSource.update(
             snapshot.copy(
                 amount = edit.amount, item = edit.item, category = edit.category, dateIso = edit.dateIso, wallet = edit.wallet,
-                txType = edit.txType, toWallet = edit.toWallet, toAmount = edit.toAmount, subcategory = edit.subcategory,
+                txType = edit.txType, toWallet = edit.toWallet, toAmount = edit.toAmount, subcategory = edit.subcategory, splitGroupId = edit.splitGroupId ?: snapshot.splitGroupId,
             )
         )
         return linker.updateWithLink(remoteId, edit, syncDataSource).onSuccess {

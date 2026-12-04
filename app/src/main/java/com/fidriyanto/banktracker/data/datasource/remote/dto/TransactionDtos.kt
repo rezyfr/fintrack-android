@@ -20,6 +20,8 @@ data class TransactionDto(
     @SerializedName("budget_line_id") val budgetLineId: Long? = null,
     // ac: installment-link-edit — the installment this transaction pays a step of, read back
     @SerializedName("installment_id") val installmentId: Long? = null,
+    // ac: split-transaction-group — the parts of one split share this id, read back
+    @SerializedName("split_group_id") val splitGroupId: String? = null,
 )
 
 data class TransactionInsertDto(
@@ -37,6 +39,7 @@ data class TransactionInsertDto(
     @SerializedName("subcategory") val subcategory: String? = null,
     // ac: installment-auto-link — set only when the transaction matched an installment
     @SerializedName("installment_id") val installmentId: Long? = null,
+    @SerializedName("split_group_id") val splitGroupId: String? = null,
 )
 
 data class TransactionPatchDto(
@@ -51,6 +54,8 @@ data class TransactionPatchDto(
     @SerializedName("subcategory") val subcategory: String? = null,
     // ac: installment-link-edit — sent only when a link is set. An unlink uses its own PATCH.
     @SerializedName("installment_id") val installmentId: Long? = null,
+    // ac: split-transaction-group — sent only when a split sets the id
+    @SerializedName("split_group_id") val splitGroupId: String? = null,
 )
 
 // ac: batch-edit-transaction-category — a batch changes the category of every listed id and nothing else

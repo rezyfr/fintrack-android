@@ -25,6 +25,7 @@ interface TransactionApiService {
         @Query("date_to") dateTo: String?,
         @Query("wallet") wallet: String?,
         @Query("involving_wallet") involvingWallet: String?,
+        @Query("split_group_id") splitGroupId: String?,
         @Query("tx_type") txType: String?,
         @Query("category") category: String?,
         @Query("search") search: String?,

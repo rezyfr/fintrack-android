@@ -21,13 +21,14 @@ class OfflineTransactionFetchDataSource @Inject constructor(
     override suspend fun fetch(
         month: String?, wallet: String?, txType: String?, category: String?,
         search: String?, amountMin: Double?, amountMax: Double?,
-        dateFrom: String?, dateTo: String?, involvingWallet: String?,
+        dateFrom: String?, dateTo: String?, involvingWallet: String?, splitGroupId: String?,
     ): Result<List<TransactionEntity>> = runCatching {
         val hasRange = dateFrom != null || dateTo != null
         val bounded = (dateFrom != null && dateTo != null) || (!hasRange && month != null)
         val query = ledgerTransactionQuery(
             month, wallet, txType, category, search, amountMin, amountMax, dateFrom, dateTo, involvingWallet,
             limit = if (bounded) MAX_ROWS else PAGE_SIZE,
+            splitGroupId = splitGroupId,
         )
         dao.queryTransactions(SimpleSQLiteQuery(query.sql, query.args.toTypedArray())).mapNotNull { it.toDto().toEntity() }
     }

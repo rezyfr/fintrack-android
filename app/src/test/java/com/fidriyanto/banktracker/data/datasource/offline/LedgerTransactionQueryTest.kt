@@ -26,6 +26,12 @@ class LedgerTransactionQueryTest {
         assertEquals(listOf<Any>("2026-10", "A", "expense", "Food", 1.0, 9.0, 200), q.args)
     }
 
+    @Test fun aSplitGroupReadsOnlyItsParts() {
+        val q = ledgerTransactionQuery(null, null, null, null, null, null, null, null, null, null, 200, splitGroupId = "g1")
+        assertEquals("SELECT * FROM ledger_transactions WHERE splitGroupId = ? ORDER BY date DESC, id DESC LIMIT ?", q.sql)
+        assertEquals(listOf<Any>("g1", 200), q.args)
+    }
+
     @Test fun aDateRangeReplacesTheMonth() {
         val q = query(month = "2026-10", dateFrom = "2026-09-26", dateTo = "2026-10-25")
         assertEquals("SELECT * FROM ledger_transactions WHERE date >= ? AND date <= ? ORDER BY date DESC, id DESC LIMIT ?", q.sql)

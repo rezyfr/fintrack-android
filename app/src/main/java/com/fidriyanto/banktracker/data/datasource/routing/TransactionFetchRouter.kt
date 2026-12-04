@@ -20,8 +20,8 @@ class TransactionFetchRouter @Inject constructor(
     override suspend fun fetch(
         month: String?, wallet: String?, txType: String?, category: String?,
         search: String?, amountMin: Double?, amountMax: Double?,
-        dateFrom: String?, dateTo: String?, involvingWallet: String?,
-    ): Result<List<TransactionEntity>> = pick().fetch(month, wallet, txType, category, search, amountMin, amountMax, dateFrom, dateTo, involvingWallet)
+        dateFrom: String?, dateTo: String?, involvingWallet: String?, splitGroupId: String?,
+    ): Result<List<TransactionEntity>> = pick().fetch(month, wallet, txType, category, search, amountMin, amountMax, dateFrom, dateTo, involvingWallet, splitGroupId)
 
     override suspend fun recentTransferRates(fromWallets: List<String>, toWallets: List<String>, limit: Int): Result<List<Double>> = pick().recentTransferRates(fromWallets, toWallets, limit)
 }

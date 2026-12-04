@@ -17,4 +17,6 @@ data class TransactionUiModel(
     val budgetLineId: Long? = null,
     // ac: installment-link-edit — the installment this transaction pays a step of, when linked
     val installmentId: Long? = null,
+    // ac: split-transaction-group — the parts of one split share this id
+    val splitGroupId: String? = null,
 )

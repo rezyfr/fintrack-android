@@ -5,6 +5,7 @@ import com.fidriyanto.banktracker.data.model.TransactionEdit
 import com.fidriyanto.banktracker.data.model.TransactionEntry
 import com.fidriyanto.banktracker.domain.model.TransactionUiModel
 import java.time.LocalDate
+import java.util.UUID
 
 // ac: split-transaction — one extra part the user adds. [toCurrency] is the currency of the transfer target.
 data class SplitPart(
@@ -26,6 +27,8 @@ data class SplitCheck(val plan: SplitPlan? = null, val error: SplitError? = null
 
 private fun round2(x: Double) = Math.round(x * 100.0) / 100.0
 
+// ac: split-transaction-group — every part gets the group id of the original row. A row that is not in a
+// group yet gets [newGroupId]. Splitting a part of a group keeps its group.
 // ac: split-transaction — part 1 is the original row and keeps what is left after the other parts.
 // The sent amount left over, including any fee, stays on part 1. For a transfer with a received
 // amount, part 1 also keeps the received amount left over. Only parts that go to the same currency as
@@ -35,6 +38,7 @@ fun planSplit(
     parts: List<SplitPart>,
     originalToCurrency: String?,
     tab: LedgerTab,
+    newGroupId: String = UUID.randomUUID().toString(),
 ): SplitCheck {
     if (parts.isEmpty()) return SplitCheck(error = SplitError.NO_PART)
     if (parts.any { it.amount <= 0.0 }) return SplitCheck(error = SplitError.AMOUNT)
@@ -46,10 +50,11 @@ fun planSplit(
         round2(total - parts.filter { it.toCurrency == originalToCurrency }.sumOf { it.toAmount ?: 0.0 })
     }
     if (leftReceived != null && leftReceived <= 0.0) return SplitCheck(error = SplitError.RECEIVED_LEFT)
+    val group = original.splitGroupId ?: newGroupId
     val first = TransactionEdit(
         amount = left, item = original.item, category = original.category, dateIso = original.dateIso,
         wallet = original.wallet, txType = original.txType, toWallet = original.toWallet,
-        toAmount = leftReceived, subcategory = original.subcategory,
+        toAmount = leftReceived, subcategory = original.subcategory, splitGroupId = group,
     )
     val date = LocalDate.parse(original.dateIso.take(10))
     val others = parts.map {
@@ -57,6 +62,7 @@ fun planSplit(
             tab = tab, date = date, item = it.item, amount = it.amount, category = it.category,
             wallet = original.wallet, txType = original.txType, toWallet = if (transfer) it.toWallet else null,
             subcategory = it.subcategory, toAmount = if (transfer) it.toAmount else null,
+            splitGroupId = group,
         )
     }
     return SplitCheck(plan = SplitPlan(first, others))

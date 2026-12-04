@@ -1,8 +1,8 @@
 package com.fidriyanto.banktracker.data.db
 
 // ac: offline-mode - the tables of the offline store, copied from the code Room generates for the ledger
-// entities. MIGRATION_18_19 runs them, so an updated phone gets the same tables as a new install.
-// Change them together with the entities.
+// entities as they were at version 19. MIGRATION_18_19 runs them. MIGRATION_19_20 adds the later columns,
+// so do not add them here. A new install gets its tables from Room.
 internal val LEDGER_TABLES_SQL: List<String> = listOf(
     "CREATE TABLE IF NOT EXISTS `ledger_transactions` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
         "`item` TEXT NOT NULL, `amount` REAL NOT NULL, `category` TEXT NOT NULL, `subcategory` TEXT, " +

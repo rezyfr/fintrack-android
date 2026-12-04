@@ -26,6 +26,7 @@ class TransactionFetchDataSourceImpl @Inject constructor(
         dateFrom: String?,
         dateTo: String?,
         involvingWallet: String?,
+        splitGroupId: String?,
     ): Result<List<TransactionEntity>> = runCatching {
         // ac: advanced-transaction-filters — date range overrides month filter
         val hasRange = dateFrom != null || dateTo != null
@@ -35,6 +36,7 @@ class TransactionFetchDataSourceImpl @Inject constructor(
             dateTo = dateTo,
             wallet = wallet,
             involvingWallet = involvingWallet,
+            splitGroupId = splitGroupId,
             txType = txType,
             category = category,
             search = search,

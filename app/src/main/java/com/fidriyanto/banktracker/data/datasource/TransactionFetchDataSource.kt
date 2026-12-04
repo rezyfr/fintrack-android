@@ -9,6 +9,8 @@ interface TransactionFetchDataSource {
         dateFrom: String? = null, dateTo: String? = null,
         // ac: insights-wallet-flow — rows where this wallet is the source or the transfer target
         involvingWallet: String? = null,
+        // ac: split-transaction-group — only the parts of one split
+        splitGroupId: String? = null,
     ): Result<List<TransactionEntity>>
 
     // ac: exchange-rate-from-transfers — received per sent amount of the latest [limit] transfers from

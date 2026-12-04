@@ -10,6 +10,7 @@ fun ledgerTransactionQuery(
     month: String?, wallet: String?, txType: String?, category: String?, search: String?,
     amountMin: Double?, amountMax: Double?, dateFrom: String?, dateTo: String?, involvingWallet: String?,
     limit: Int,
+    splitGroupId: String? = null,
 ): LedgerSql {
     val where = mutableListOf<String>()
     val args = mutableListOf<Any>()
@@ -27,6 +28,7 @@ fun ledgerTransactionQuery(
     involvingWallet?.let { add("(wallet = ? OR toWallet = ?)", it, it) }
     txType?.let { add("txType = ?", it) }
     category?.let { add("category = ?", it) }
+    splitGroupId?.let { add("splitGroupId = ?", it) }
     search?.takeIf { it.isNotEmpty() }?.let { add("item LIKE ? ESCAPE '\\'", "%" + escapeLike(it) + "%") }
     amountMin?.let { add("amount >= ?", it) }
     amountMax?.let { add("amount <= ?", it) }

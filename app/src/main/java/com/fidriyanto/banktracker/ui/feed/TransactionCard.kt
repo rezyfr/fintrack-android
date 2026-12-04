@@ -124,6 +124,10 @@ fun TransactionCard(
                 val categoryLabel = transaction.subcategory?.takeIf { it.isNotBlank() }
                     ?.let { "${transaction.category} · $it" } ?: transaction.category
                 Text(stringResource(R.string.feed_category_date, categoryLabel, dateStr), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                // ac: split-transaction-group — a part of a split transaction says so
+                if (transaction.splitGroupId != null) {
+                    Text(stringResource(R.string.split_badge), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 // ac: budget-by-category — an expense whose category has no budget in its book
                 if (noBudget) {
                     Text(stringResource(R.string.feed_no_budget), style = MaterialTheme.typography.labelSmall, color = appColors.warning)

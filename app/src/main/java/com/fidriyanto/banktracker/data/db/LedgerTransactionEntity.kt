@@ -26,5 +26,7 @@ data class LedgerTransactionEntity(
     val toAmount: Double? = null,
     val budgetLineId: Long? = null,
     val installmentId: Long? = null,
+    // ac: split-transaction-group — the parts of one split share this id
+    val splitGroupId: String? = null,
     val createdAt: Long = 0,
 )

@@ -60,5 +60,6 @@ data class BackupTransaction(
     @SerializedName("to_amount") val toAmount: Double? = null,
     @SerializedName("budget_line_id") val budgetLineId: Long? = null,
     @SerializedName("installment_id") val installmentId: Long? = null,
+    @SerializedName("split_group_id") val splitGroupId: String? = null,
     @SerializedName("created_at") val createdAt: Long = 0,
 )
