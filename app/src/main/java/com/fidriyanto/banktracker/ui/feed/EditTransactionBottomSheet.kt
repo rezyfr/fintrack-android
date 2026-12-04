@@ -2,7 +2,13 @@ package com.fidriyanto.banktracker.ui.feed
 
 import com.fidriyanto.banktracker.domain.model.BudgetLine
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.ui.Modifier
+import com.fidriyanto.banktracker.ui.common.DataChanges
+import com.fidriyanto.banktracker.ui.theme.AppShape
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -35,6 +41,8 @@ fun EditTransactionBottomSheet(
     installments: List<Installment> = emptyList(),
     onDelete: (() -> Unit)? = null,
     budgetLines: List<BudgetLine> = emptyList(),
+    // ac: split-transaction — called after the user splits this transaction, so the screen can reload its list
+    onSplitDone: () -> Unit = {},
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     // ac: category-picker — the most used categories, loaded once for the screen
@@ -66,12 +74,24 @@ fun EditTransactionBottomSheet(
     // ac: installment-link-edit — the link shown in the sheet. The user can remove it or pick another plan.
     var linkedId by remember { mutableStateOf(transaction.installmentId) }
 
+    // ac: split-transaction — true while the sheet shows the split screen instead of the edit form
+    var splitting by remember { mutableStateOf(false) }
+
     ModalBottomSheet(
         // ac: edit-transaction-from-feed — dismissing the sheet without Save discards changes
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         dragHandle = null,
     ) {
+        if (splitting) {
+            SplitTransactionContent(
+                transaction = transaction,
+                frequentByType = frequent,
+                onClose = { splitting = false },
+                onDone = { DataChanges.notifyChanged(); onSplitDone(); onDismiss() },
+            )
+            return@ModalBottomSheet
+        }
         TransactionForm(
             title = stringResource(R.string.tx_form_edit_title),
             values = form,
@@ -116,6 +136,10 @@ fun EditTransactionBottomSheet(
                     onLink = { linkedId = it.id },
                     onUnlink = { linkedId = null },
                 )
+            }
+            // ac: split-transaction — a transaction that is not saved yet as an edit can be split into parts
+            OutlinedButton(onClick = { splitting = true }, shape = AppShape.xxl, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.split_action))
             }
         }
     }

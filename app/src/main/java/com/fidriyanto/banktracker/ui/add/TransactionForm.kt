@@ -116,6 +116,8 @@ fun TransactionForm(
     budgetLines: List<BudgetLine> = emptyList(),
     // ac: category-picker — the most used category names for each type id, loaded once by the screen
     frequentByType: Map<String, List<String>> = emptyMap(),
+    // ac: split-transaction — a split part keeps the type and the date of the original, so the form hides both
+    splitMode: Boolean = false,
     extraContent: @Composable ColumnScope.() -> Unit = {},
 ) {
     Column(
@@ -128,24 +130,26 @@ fun TransactionForm(
         FormHeader(title, onClose, onDelete)
 
         // ac: transaction-form-redesign — changing the type resets the category to that type's first one
-        val types = TxType.entries
-        SegmentedToggle(
-            options = types.map { stringResource(it.labelRes) },
-            selectedIndex = types.indexOf(values.txType),
-            onSelect = { i ->
-                val picked = types[i]
-                if (picked != values.txType) {
-                    onChange(values.copy(txType = picked, toWallet = null, toAmount = "", category = categoriesFor(picked).first(), subcategory = null))
-                }
-            },
-            modifier = Modifier.fillMaxWidth(),
-        )
+        if (!splitMode) {
+            val types = TxType.entries
+            SegmentedToggle(
+                options = types.map { stringResource(it.labelRes) },
+                selectedIndex = types.indexOf(values.txType),
+                onSelect = { i ->
+                    val picked = types[i]
+                    if (picked != values.txType) {
+                        onChange(values.copy(txType = picked, toWallet = null, toAmount = "", category = categoriesFor(picked).first(), subcategory = null))
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
 
         AmountInput(values, onChange)
 
         if (values.txType != TxType.TRANSFER) CategoryPicker(values, frequentByType, onChange)
 
-        DetailsCard(values, onChange, walletOptions, budgetLines)
+        DetailsCard(values, onChange, walletOptions, budgetLines, splitMode)
 
         extraContent()
 
@@ -312,7 +316,7 @@ private fun CategoryPicker(values: TxFormValues, frequentByType: Map<String, Lis
 // ac: transaction-form-redesign — wallet, transfer target, received amount, date and description as
 // rows in one rounded card
 @Composable
-private fun DetailsCard(values: TxFormValues, onChange: (TxFormValues) -> Unit, walletOptions: List<Account>, budgetLines: List<BudgetLine>) {
+private fun DetailsCard(values: TxFormValues, onChange: (TxFormValues) -> Unit, walletOptions: List<Account>, budgetLines: List<BudgetLine>, splitMode: Boolean) {
     val transfer = values.txType == TxType.TRANSFER
     Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = AppShape.xl, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(horizontal = Space.lg)) {
@@ -353,8 +357,10 @@ private fun DetailsCard(values: TxFormValues, onChange: (TxFormValues) -> Unit, 
                 RowDivider()
                 BudgetRow(values, budgetLines)
             }
-            RowDivider()
-            DateRow(values.date) { onChange(values.copy(date = it)) }
+            if (!splitMode) {
+                RowDivider()
+                DateRow(values.date) { onChange(values.copy(date = it)) }
+            }
             RowDivider()
             DetailRow(Icons.Outlined.Edit, label = null) {
                 InlineField(

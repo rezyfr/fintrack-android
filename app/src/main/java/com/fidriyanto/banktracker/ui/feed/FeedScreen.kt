@@ -689,6 +689,7 @@ fun FeedScreen(viewModel: FeedViewModel = hiltViewModel()) {
                 pendingEdit = null
             },
             budgetLines = budgetLines,
+            onSplitDone = { viewModel.refresh() },
             // ac: transaction-form-redesign — Delete in the sheet header opens the same confirmation dialog
             onDelete = {
                 pendingEdit = null
