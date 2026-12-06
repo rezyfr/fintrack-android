@@ -604,6 +604,7 @@ fun FeedScreen(viewModel: FeedViewModel = hiltViewModel()) {
                                                 TransactionCard(
                                                     transaction = tx,
                                                     noBudget = tx.id in noBudgetIds,
+                                                    viewWallet = walletFilter,
                                                     onRetry = {},
                                                     onConfirm = { _, _ -> },
                                                     onLongClick = {
@@ -631,6 +632,7 @@ fun FeedScreen(viewModel: FeedViewModel = hiltViewModel()) {
                                             TransactionCard(
                                                 transaction = tx,
                                                 noBudget = tx.id in noBudgetIds,
+                                                viewWallet = walletFilter,
                                                 onRetry = { viewModel.retry(tx.id) },
                                                 onConfirm = { item, category ->
                                                     viewModel.updateAndSync(tx.id, item, category)

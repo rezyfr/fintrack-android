@@ -135,7 +135,7 @@ class FeedViewModel @Inject constructor(
     private suspend fun fetchNow(p: FilterParams) {
         _isLoading.value = true; _error.value = null
         val month = if (p.dateFrom != null || p.dateTo != null) null else p.month
-        val result = transactionRepository.fetch(month, p.wallet, p.txType, p.category, p.search.ifBlank { null }, p.amountMin, p.amountMax, p.dateFrom, p.dateTo)
+        val result = transactionRepository.fetch(month, null, p.txType, p.category, p.search.ifBlank { null }, p.amountMin, p.amountMax, p.dateFrom, p.dateTo, involvingWallet = p.wallet)
         currentCoroutineContext().ensureActive() // a cancelled, older fetch stops here and writes nothing
         result.onSuccess { _remoteItems.value = it }.onFailure { _error.value = it.message }
         _isLoading.value = false

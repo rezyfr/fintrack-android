@@ -61,6 +61,8 @@ fun TransactionCard(
     onClick: () -> Unit = {},
     onLongClick: () -> Unit = {},
     noBudget: Boolean = false,
+    // ac: transfer-in-wallet-view — the wallet the list is filtered on. A transfer into it shows the amount received.
+    viewWallet: String? = null,
 ) {
     val appColors = LocalAppColors.current
     val borderColor = when (transaction.status) {
@@ -87,11 +89,15 @@ fun TransactionCard(
     // ac: configurable-currency-pair — currency comes from the transaction's account instead of a
     // hardcoded "BBL" wallet id check; a null wallet keeps its prior fallback to the foreign currency
     val currencySettings = CurrencySettingsStore.current
-    val txCurrency = AccountStore.currencyOf(transaction.wallet, if (transaction.wallet == null) currencySettings.noWalletCurrency else currencySettings.homeCode)
+    val incoming = viewWallet != null && transaction.txType == "transfer" && transaction.toWallet == viewWallet && transaction.wallet != viewWallet
+    val txCurrency = if (incoming) AccountStore.currencyOf(transaction.toWallet) else {
+        AccountStore.currencyOf(transaction.wallet, if (transaction.wallet == null) currencySettings.noWalletCurrency else currencySettings.homeCode)
+    }
     val amountDisplay = formatMoney(
         txCurrency,
-        if (transaction.txType in setOf("income", "transfer", "investment")) transaction.amount else -transaction.amount,
-        showSign = transaction.txType == "income",
+        if (incoming) transaction.toAmount ?: transaction.amount
+        else if (transaction.txType in setOf("income", "transfer", "investment")) transaction.amount else -transaction.amount,
+        showSign = transaction.txType == "income" || incoming,
     )
 
     var expanded by remember(transaction.id) { mutableStateOf(false) }
