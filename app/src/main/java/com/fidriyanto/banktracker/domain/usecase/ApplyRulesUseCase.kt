@@ -19,10 +19,13 @@ class ApplyRulesUseCase @Inject constructor(
         val at = Instant.ofEpochMilli(parsed.timestampMs).atZone(zone).toLocalDateTime()
         val out = invoke(RuleInput(parsed.item, parsed.amount, parsed.txType, parsed.wallet, at))
         if (out.ignore) return null
+        val category = out.category ?: parsed.category
+        // ac: capture-description-default — a rule that sets no description leaves the category as the description
         return parsed.copy(
-            item = out.description ?: parsed.item,
-            category = out.category ?: parsed.category,
+            item = out.description ?: category,
+            category = category,
             subcategory = if (out.category != null) out.subcategory else parsed.subcategory,
+            sourceItem = out.description ?: parsed.item,
         )
     }
 }

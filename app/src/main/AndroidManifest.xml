@@ -29,6 +29,10 @@
             </intent-filter>
         </activity>
 
+        <receiver
+            android:name=".notification.CapturedActionReceiver"
+            android:exported="false" />
+
         <service
             android:name=".service.BankNotificationService"
             android:label="BankTracker Listener"

@@ -284,9 +284,14 @@
     <string name="tx_form_today">Today, %1$s</string>
     <string name="tx_form_yesterday">Yesterday, %1$s</string>
     <string name="tx_form_description_hint">Add description…</string>
+    <string name="tx_form_clear_description">Clear description</string>
     <string name="tx_form_choose">Choose</string>
     <string name="tx_form_save">Save</string>
     <string name="tx_form_save_changes">Save changes</string>
+    <string name="captured_edit_action">Edit</string>
+    <string name="captured_edit_label">New description</string>
+    <string name="captured_delete_action">Delete</string>
+    <string name="captured_action_failed">The change was not saved. Try again.</string>
     <string name="split_action">Split this transaction</string>
     <string name="split_badge">Split</string>
     <string name="split_group_title">Part of a split of %1$d transactions</string>

@@ -18,7 +18,7 @@ class TransactionSyncRouter @Inject constructor(
 ) : TransactionSyncDataSource {
     private val pick = StorageSwitch<TransactionSyncDataSource>(storage, server, offline)
 
-    override suspend fun sync(entry: TransactionEntry): Result<Unit> = pick().sync(entry)
+    override suspend fun sync(entry: TransactionEntry): Result<Long?> = pick().sync(entry)
 
     override suspend fun delete(id: Long): Result<Unit> = pick().delete(id)
 

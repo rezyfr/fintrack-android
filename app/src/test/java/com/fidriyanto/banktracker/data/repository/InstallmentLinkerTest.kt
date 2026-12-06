@@ -43,7 +43,7 @@ private class FakeSync : TransactionSyncDataSource {
     var synced: TransactionEntry? = null
     var updated: TransactionEdit? = null
     var unlinked = false
-    override suspend fun sync(entry: TransactionEntry): Result<Unit> { synced = entry; return Result.success(Unit) }
+    override suspend fun sync(entry: TransactionEntry): Result<Long?> { synced = entry; return Result.success(null) }
     override suspend fun delete(id: Long) = Result.success(Unit)
     override suspend fun update(id: Long, edit: TransactionEdit): Result<Unit> { updated = edit; return Result.success(Unit) }
     override suspend fun unlinkInstallment(id: Long): Result<Unit> { unlinked = true; return Result.success(Unit) }
@@ -74,6 +74,12 @@ class InstallmentLinkerTest {
         linker(inst).syncNew(entry("TIKET.COM J 010/012"), sync)
         assertEquals(7L, sync.synced?.installmentId)
         assertEquals(listOf(Triple(7L, 10, "active")), inst.stepCalls)
+    }
+
+    @Test fun aCapturedTransactionIsMatchedOnItsSourceText() = runBlocking {
+        val inst = FakeInstallments(listOf(tiketCom)); val sync = FakeSync()
+        linker(inst).syncNew(entry("Travel").copy(matchText = "TIKET.COM J 010/012"), sync)
+        assertEquals(7L, sync.synced?.installmentId)
     }
 
     @Test fun aTransactionWithoutAMatchIsSentUnlinkedAndNoStepMoves() = runBlocking {

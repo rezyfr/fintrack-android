@@ -368,6 +368,12 @@ private fun DetailsCard(values: TxFormValues, onChange: (TxFormValues) -> Unit, 
                     onValueChange = { onChange(values.copy(description = it)) },
                     placeholder = stringResource(R.string.tx_form_description_hint),
                 )
+                // ac: clear-description-button — one tap empties the description
+                if (values.description.isNotEmpty()) {
+                    IconButton(onClick = { onChange(values.copy(description = "")) }, modifier = Modifier.size(32.dp)) {
+                        Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.tx_form_clear_description), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
             }
         }
     }

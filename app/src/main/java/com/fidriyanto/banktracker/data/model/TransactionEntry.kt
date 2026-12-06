@@ -18,4 +18,6 @@ data class TransactionEntry(
     val installmentId: Long? = null,
     // ac: split-transaction-group — the parts of one split share this id
     val splitGroupId: String? = null,
+    // ac: capture-description-default — the text an installment is matched on. Null means [item].
+    val matchText: String? = null,
 )

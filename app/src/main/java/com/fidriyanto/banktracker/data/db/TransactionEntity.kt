@@ -24,6 +24,10 @@ data class TransactionEntity(
     val toAmount: Double? = null,
     // ac: split-transaction-group — kept on the phone until the row is sent
     val splitGroupId: String? = null,
+    // ac: captured-notification-actions — the id of the row on the server once it is sent, so a later edit or delete finds it
+    val remoteId: Long? = null,
+    // ac: capture-description-default — the text to match installments on, kept until the row is sent
+    val sourceText: String? = null,
 ) {
     // ac: budget-line-details-and-assignment — the fetched manual budget assignment, carried through
     // to attribution. Not persisted (no schema change), only set on rows read from the server.

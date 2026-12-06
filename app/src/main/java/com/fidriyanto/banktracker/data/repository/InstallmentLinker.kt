@@ -39,15 +39,17 @@ internal class InstallmentLinker(
     }
 
     // ac: installment-auto-link — a new expense on a wallet is matched before it is sent
-    suspend fun syncNew(entry: TransactionEntry, syncDataSource: TransactionSyncDataSource): Result<Unit> {
+    suspend fun syncNew(entry: TransactionEntry, syncDataSource: TransactionSyncDataSource): Result<Long?> {
         flushPending()
+        // ac: capture-description-default — a captured transaction is matched on the text it had before the default description
+        val text = entry.matchText ?: entry.item
         // ac: schedule-installment-link - a transaction that already names its plan moves that plan up one step.
         // When the plans cannot be read, the save fails and is tried again later, so the step is not lost.
         val match = if (entry.installmentId != null) {
             val plan = (installmentsOrNull() ?: return Result.failure(Exception("installments unavailable")))
                 .firstOrNull { it.id == entry.installmentId }
-            plan?.let { InstallmentMatcher.advance(it, entry.item, strict = false) }
-        } else findMatch(entry.item, entry.wallet, entry.amount, entry.txType)
+            plan?.let { InstallmentMatcher.advance(it, text, strict = false) }
+        } else findMatch(text, entry.wallet, entry.amount, entry.txType)
         val result = syncDataSource.sync(entry.copy(installmentId = match?.installment?.id))
         if (result.isSuccess && match != null) advance(match)
         return result

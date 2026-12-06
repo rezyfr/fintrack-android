@@ -15,12 +15,13 @@ import javax.inject.Singleton
 class TransactionSyncDataSourceImpl @Inject constructor(
     private val service: TransactionApiService
 ) : TransactionSyncDataSource {
-    override suspend fun sync(entry: TransactionEntry): Result<Unit> = runCatching {
+    override suspend fun sync(entry: TransactionEntry): Result<Long?> = runCatching {
         val body = entry.toInsertDto()
         Log.d("TransactionSyncDS", "POST transactions: item=${entry.item} amount=${entry.amount}")
         val response = service.insertTransaction(body)
         Log.d("TransactionSyncDS", "status=${response.code()}")
         if (!response.isSuccessful) error("API error: HTTP ${response.code()}")
+        response.body()?.id
     }.onFailure { Log.e("TransactionSyncDS", "sync failed", it) }
 
     override suspend fun delete(id: Long): Result<Unit> = runCatching {

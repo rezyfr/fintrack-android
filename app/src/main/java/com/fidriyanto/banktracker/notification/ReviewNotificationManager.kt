@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.app.RemoteInput
 import androidx.work.*
 import com.fidriyanto.banktracker.MainActivity
 import com.fidriyanto.banktracker.R
@@ -87,7 +88,9 @@ class ReviewNotificationManager @Inject constructor(
         WorkManager.getInstance(context).enqueue(autoSync)
     }
 
-    suspend fun showCapturedNotification(transactionId: Long) {
+    // ac: captured-notification-actions — a Delete button, and an Edit button that replies with a new description.
+    // [failed] says the last action did not work. Posting again with the same id replaces the notification.
+    suspend fun showCapturedNotification(transactionId: Long, failed: Boolean = false) {
         val entity = transactionDao.getById(transactionId) ?: return
         val title = "${amountText(entity.wallet, entity.amount)} · ${entity.category}"
 
@@ -100,15 +103,35 @@ class ReviewNotificationManager @Inject constructor(
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+        val reply = RemoteInput.Builder(CapturedActionReceiver.KEY_REPLY).setLabel(context.getString(R.string.captured_edit_label)).build()
+        val editAction = NotificationCompat.Action.Builder(0, context.getString(R.string.captured_edit_action), actionPi(transactionId, CapturedActionReceiver.ACTION_RENAME, 2_000_000L, mutable = true))
+            .addRemoteInput(reply).build()
+        val deleteAction = NotificationCompat.Action.Builder(0, context.getString(R.string.captured_delete_action), actionPi(transactionId, CapturedActionReceiver.ACTION_DELETE, 3_000_000L, mutable = false)).build()
+
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
             .setContentText(entity.item)
+            .apply { if (failed) setSubText(context.getString(R.string.captured_action_failed)) }
             .setContentIntent(tapPi)
+            .addAction(editAction)
+            .addAction(deleteAction)
+            .setOnlyAlertOnce(true)
             .setAutoCancel(true)
             .build()
 
         NotificationManagerCompat.from(context).notify((transactionId + 1000000L).toInt(), notification)
+    }
+
+    // A reply needs a mutable PendingIntent, so the system can add the typed text to the intent.
+    private fun actionPi(transactionId: Long, action: String, offset: Long, mutable: Boolean): PendingIntent {
+        val intent = Intent(context, CapturedActionReceiver::class.java).setAction(action).putExtra(EXTRA_TRANSACTION_ID, transactionId)
+        val flag = if (mutable) PendingIntent.FLAG_MUTABLE else PendingIntent.FLAG_IMMUTABLE
+        return PendingIntent.getBroadcast(context, (transactionId + offset).toInt(), intent, PendingIntent.FLAG_UPDATE_CURRENT or flag)
+    }
+
+    fun dismissCaptured(transactionId: Long) {
+        NotificationManagerCompat.from(context).cancel((transactionId + 1000000L).toInt())
     }
 
     fun dismiss(transactionId: Long) {

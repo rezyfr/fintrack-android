@@ -15,7 +15,7 @@ import javax.inject.Singleton
 class OfflineTransactionSyncDataSource @Inject constructor(
     private val dao: LedgerDao,
 ) : TransactionSyncDataSource {
-    override suspend fun sync(entry: TransactionEntry): Result<Unit> = runCatching {
+    override suspend fun sync(entry: TransactionEntry): Result<Long?> = runCatching {
         val wallet = requireNotNull(entry.wallet) { "A transaction needs an account" }
         entry.installmentId?.let { requireNotNull(dao.installment(it)) { "Installment $it not found" } }
         dao.insertTransaction(

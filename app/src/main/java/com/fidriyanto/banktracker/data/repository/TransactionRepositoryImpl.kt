@@ -50,7 +50,7 @@ class TransactionRepositoryImpl @Inject constructor(
             .map { list -> list.map { it.toUiModel() } }
 
     override suspend fun processNewNotification(parsed: ParsedTransaction, alsoSeenAt: Long?): Long? {
-        val keys = notificationKeys(parsed.item, parsed.amount, parsed.date, parsed.timestampMs, alsoSeenAt)
+        val keys = notificationKeys(parsed.sourceItem, parsed.amount, parsed.date, parsed.timestampMs, alsoSeenAt)
         // Atomic dedup: a ref insert ignores conflicts and returns -1 when the key exists. A check-then-insert raced
         // and recorded a transaction twice. Every key is inserted, so a later copy is caught under any of them.
         val fresh = keys.map { localDataSource.insertRef(ProcessedRefEntity(it)) != -1L }
@@ -60,12 +60,7 @@ class TransactionRepositoryImpl @Inject constructor(
         val walletCurrency = accountDataSource.observeAll().first().firstOrNull { it.id == parsed.wallet }?.currency
             ?: settings.homeCode
         val tab = ledgerTabFor(walletCurrency, settings.homeCode, isIncome = parsed.txType == "income")
-        val entity = TransactionEntity(
-            item = parsed.item, amount = parsed.amount, category = parsed.category,
-            dateIso = parsed.date.toString(), referenceNo = "", tab = tab,
-            status = TransactionStatus.PENDING_SYNC, wallet = parsed.wallet, txType = parsed.txType, subcategory = parsed.subcategory,
-        )
-        val id = localDataSource.insert(entity)
+        val id = localDataSource.insert(parsed.toPendingEntity(tab))
         syncTransaction(id)
         return id
     }
@@ -77,7 +72,9 @@ class TransactionRepositoryImpl @Inject constructor(
         return linker.syncNew(entity.toEntry(), syncDataSource).also { result ->
             val newStatus = if (result.isSuccess) TransactionStatus.SYNCED else TransactionStatus.SYNC_FAILED
             localDataSource.updateStatus(id, newStatus)
-        }
+            // ac: captured-notification-actions — keep the id on the server, so a later edit or delete reaches that row
+            result.getOrNull()?.let { rid -> localDataSource.getById(id)?.let { localDataSource.update(it.copy(remoteId = rid)) } }
+        }.map { }
     }
 
     override suspend fun updateCategoryMultiple(ids: Set<Long>, category: String): Result<Unit> =

@@ -12,5 +12,8 @@ data class ParsedTransaction(
     val category: String = "Other",
     val txType: String = "expense",
     val subcategory: String? = null,
-    val rawFields: Map<String, String> = emptyMap()
+    val rawFields: Map<String, String> = emptyMap(),
+    // ac: capture-description-default — the text the duplicate check and the installment match read. A rule
+    // can change [item], so this keeps the text from before the default description.
+    val sourceItem: String = item,
 )

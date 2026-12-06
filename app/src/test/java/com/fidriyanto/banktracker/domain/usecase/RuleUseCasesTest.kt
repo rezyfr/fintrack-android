@@ -63,11 +63,26 @@ class RuleUseCasesTest {
         assertEquals("Ride", out.item)
     }
 
-    @Test fun capture_keeps_the_parsed_values_when_no_rule_matches() = runBlocking {
+    @Test fun capture_uses_the_category_as_the_description_when_no_rule_matches() = runBlocking {
         val apply = ApplyRulesUseCase(FakeRuleRepository(listOf(rule("r", "grab", RuleAction(category = "Transport")))))
         val out = apply.forCapture(parsed("Cafe"), zone)!!
         assertEquals("Other", out.category)
-        assertEquals("Cafe", out.item)
+        assertEquals("Other", out.item)
+        assertEquals("Cafe", out.sourceItem)
+    }
+
+    @Test fun capture_uses_the_rule_category_as_the_description_when_the_rule_has_none() = runBlocking {
+        val apply = ApplyRulesUseCase(FakeRuleRepository(listOf(rule("r", "grab", RuleAction(category = "Transport")))))
+        val out = apply.forCapture(parsed("GRAB TH"), zone)!!
+        assertEquals("Transport", out.item)
+        assertEquals("GRAB TH", out.sourceItem)
+    }
+
+    @Test fun capture_keeps_the_rule_description_and_reads_it_as_the_source() = runBlocking {
+        val apply = ApplyRulesUseCase(FakeRuleRepository(listOf(rule("r", "grab", RuleAction(category = "Transport", description = "Ride")))))
+        val out = apply.forCapture(parsed("GRAB TH"), zone)!!
+        assertEquals("Ride", out.item)
+        assertEquals("Ride", out.sourceItem)
     }
 
     @Test fun capture_returns_null_when_a_rule_says_ignore() = runBlocking {

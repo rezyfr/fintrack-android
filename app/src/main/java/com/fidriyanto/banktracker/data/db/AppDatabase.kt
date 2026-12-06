@@ -20,7 +20,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         LedgerBudgetLineEntity::class,
         LedgerCardBillingEntity::class,
     ],
-    version = 20
+    version = 21
 )
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
@@ -191,6 +191,14 @@ abstract class AppDatabase : RoomDatabase() {
                         "`item` TEXT NOT NULL, `amount` REAL NOT NULL, `txType` TEXT NOT NULL, `wallet` TEXT, " +
                         "`source` TEXT NOT NULL, `dismissed` INTEGER NOT NULL)"
                 )
+            }
+        }
+
+        // ac: captured-notification-actions, capture-description-default — the id on the server and the text to match installments on
+        val MIGRATION_20_21 = object : Migration(20, 21) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `transactions` ADD COLUMN `remoteId` INTEGER")
+                db.execSQL("ALTER TABLE `transactions` ADD COLUMN `sourceText` TEXT")
             }
         }
 

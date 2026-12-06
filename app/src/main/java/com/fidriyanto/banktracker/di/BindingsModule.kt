@@ -35,6 +35,8 @@ import com.fidriyanto.banktracker.data.repository.CardBillingRepository
 import com.fidriyanto.banktracker.data.repository.CardBillingRepositoryImpl
 import com.fidriyanto.banktracker.data.repository.BudgetLineRepository
 import com.fidriyanto.banktracker.data.repository.BudgetLineRepositoryImpl
+import com.fidriyanto.banktracker.data.repository.CapturedTransactionRepository
+import com.fidriyanto.banktracker.data.repository.CapturedTransactionRepositoryImpl
 import com.fidriyanto.banktracker.data.repository.TransactionRepository
 import com.fidriyanto.banktracker.data.repository.TransactionRepositoryImpl
 import com.fidriyanto.banktracker.data.datasource.InstallmentDataSource
@@ -102,6 +104,7 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 abstract class BindingsModule {
     @Binds @Singleton abstract fun bindTransactionRepository(impl: TransactionRepositoryImpl): TransactionRepository
+    @Binds @Singleton abstract fun bindCapturedTransactionRepository(impl: CapturedTransactionRepositoryImpl): CapturedTransactionRepository
     @Binds @Singleton abstract fun bindTransactionLocalDataSource(impl: TransactionLocalDataSourceImpl): TransactionLocalDataSource
     @Binds @Singleton abstract fun bindTransactionSyncDataSource(impl: TransactionSyncRouter): TransactionSyncDataSource
     @Binds @Singleton abstract fun bindTransactionFetchDataSource(impl: TransactionFetchRouter): TransactionFetchDataSource
